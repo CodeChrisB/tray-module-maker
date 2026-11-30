@@ -1,0 +1,4 @@
+stl/
+render/*.stl
+__pycache__/
+*.FCBak
