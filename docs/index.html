@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tray Module Maker</title>
+<title>Modular Tray System</title>
 <style>
-  :root { --win: #1d1d1d; --panel: #303030; --head: #3d3d3d; --field: #545454; --field-hi: #656565; --text: #e6e6e6; --dim: #a5a5a5;
+  :root { --win: #1d1d1d; --panel: #303030; --field: #545454; --field-hi: #656565; --text: #e6e6e6; --dim: #a5a5a5;
           --blue: #4772b3; --orange: #ffa028; --edge: #222; }
   * { box-sizing: border-box; }
   body { margin: 0; height: 100vh; display: grid; grid-template-columns: 290px 1fr; background: var(--win); color: var(--text);
@@ -16,23 +16,46 @@
   header small { color: var(--dim); }
   h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 8px 2px 3px; display: flex; justify-content: space-between; align-items: baseline; }
   h2 small { text-transform: none; letter-spacing: 0; color: #8a8a8a; font-weight: 400; }
+  .card { background: #2b2b2b; border: 1px solid #1f1f1f; border-radius: 6px; box-shadow: 0 1px 0 #3a3a3a inset, 0 2px 4px rgba(0,0,0,.25); padding: 6px 9px 9px; margin-top: 8px; }
+  .card h2 { margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid #3a3a3a; color: var(--text); }
+  .unit { position: relative; display: block; }
+  .unit::after { content: "mm"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); color: #9a9a9a; font-size: 10.5px; pointer-events: none; }
+  .unit input { padding-right: 24px; -moz-appearance: textfield; appearance: textfield; }
+  .unit input::-webkit-inner-spin-button, .unit input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   label { display: grid; grid-template-columns: 1fr 104px; align-items: center; gap: 6px; margin: 3px 0 0; color: var(--dim); }
-  label small { color: #8a8a8a; font-size: 11px; }
   .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .fields.two { grid-template-columns: repeat(2, 1fr); }
+  #scoopView { display: block; width: 100%; height: 96px; margin-top: 5px; background: #222; border: 1px solid #1a1a1a; border-radius: 4px; }
+  #scoopView text { font: 10.5px "Segoe UI", system-ui, sans-serif; fill: var(--dim); }
   .fields label { grid-template-columns: 1fr; gap: 1px; margin: 0; font-size: 11px; }
   input, select { width: 100%; background: var(--field); color: var(--text); border: 1px solid #3a3a3a; border-radius: 4px; padding: 2px 6px; font: inherit; height: 21px; }
   input[type=number] { text-align: center; }
   input:hover, select:hover { background: var(--field-hi); }
   input:focus, select:focus { outline: none; background: #222; border-color: var(--blue); }
   .wide { grid-template-columns: 1fr; gap: 1px; }
-  .slider { display: grid; grid-template-columns: 1fr 56px; gap: 4px; align-items: center; }
+  #rows { display: grid; gap: 3px; }
+  .rowed { display: grid; grid-template-columns: 1fr auto 18px; gap: 5px; align-items: center; }
+  .rowed > span { color: var(--dim); font-size: 11px; }
+  .step { display: flex; align-items: center; }
+  .step button { width: 20px; height: 20px; padding: 0; border-radius: 0; }
+  .step button:first-child { border-radius: 4px 0 0 4px; } .step button:last-child { border-radius: 0 4px 4px 0; }
+  .step b { min-width: 24px; height: 20px; line-height: 18px; text-align: center; background: #222; border: 1px solid #3a3a3a; border-width: 1px 0; font-weight: 600; }
+  .rowed .x { width: 18px; height: 20px; padding: 0; background: none; border: 0; color: var(--dim); }
+  .rowed .x:hover { color: #ff6b6b; background: none; }
+  .rowed .reset { font-size: 11px; padding: 0 3px; height: 20px; margin-left: 3px; }
+  button.add { width: 100%; margin-top: 5px; height: 22px; padding: 0; }
+  .srow { grid-template-columns: 68px 1fr 70px; gap: 4px; }
+  .slider { display: grid; grid-template-columns: 1fr 70px; gap: 4px; align-items: center; }
   input[type=range] { -webkit-appearance: none; appearance: none; height: 21px; padding: 0; border-radius: 4px; background: var(--field); }
   input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 6px; height: 21px; background: var(--blue); border-radius: 2px; }
   input[type=range]::-moz-range-thumb { width: 6px; height: 21px; background: var(--blue); border: 0; border-radius: 2px; }
   input[type=range]::-moz-range-progress { background: var(--blue); height: 21px; border-radius: 4px 0 0 4px; }
   input[type=color] { width: 34px; padding: 1px 2px; cursor: pointer; flex: none; }
-  .check { grid-template-columns: 1fr 56px; } .check span { display: flex; align-items: center; gap: 6px; color: var(--text); }
-  .check input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--blue); }
+  .sides-row { grid-template-columns: auto 1fr; }
+  .sides { display: flex; justify-content: flex-end; }
+  .sides button { width: 46px; height: 20px; padding: 0; border-radius: 0; font-size: 11px; }
+  .sides button:first-child { border-radius: 4px 0 0 4px; } .sides button:last-child { border-radius: 0 4px 4px 0; }
+  .sides button.on { background: var(--blue); border-color: #3a5f99; }
   .color-row { grid-template-columns: auto 1fr; }
   .swatches { display: flex; gap: 3px; align-items: center; justify-content: flex-end; }
   .swatches button { width: 18px; height: 18px; padding: 0; border-radius: 3px; border: 1px solid #1a1a1a; }
@@ -51,8 +74,26 @@
   #actions button.main { background: var(--blue); border-color: #3a5f99; font-weight: 600; }
   #actions button.main:hover { background: #5680c2; }
   #credit { color: var(--dim); font-size: 11px; }
-  main { position: relative; }
-  canvas { display: block; width: 100%; height: 100%; }
+  .dl { position: relative; }
+  #formats { position: absolute; right: 0; bottom: calc(100% + 4px); display: flex; flex-direction: column; min-width: 100%; padding: 3px;
+             background: #2b2b2b; border: 1px solid #1f1f1f; border-radius: 6px; box-shadow: 0 1px 0 #3a3a3a inset, 0 4px 12px rgba(0,0,0,.45); }
+  #formats[hidden] { display: none; }
+  #actions #formats button { display: block; width: 100%; height: 26px; padding: 0 12px; text-align: left;
+             background: none; border: 0; box-shadow: none; border-radius: 4px; }
+  #actions #formats button:hover, #actions #formats button:focus-visible { background: var(--blue); outline: none; }
+  main { position: relative; overflow: hidden; }
+  .labels { position: absolute; inset: 0; pointer-events: none; }
+  .dim { font-size: 10.5px; color: #e6e6e6; background: rgba(35, 35, 35, .85); border: 1px solid #4a4a4a; border-radius: 3px; padding: 0 4px; white-space: nowrap; }
+  .dim.edit { pointer-events: auto; cursor: text; }
+  .dim.edit:hover { border-color: var(--blue); background: rgba(35, 35, 35, .95); }
+  .dim input { width: 58px; height: 18px; padding: 0 4px; font-size: 11px; border-color: var(--blue); background: #222; }
+  .dim.main { font-size: 11.5px; font-weight: 600; border-color: #6a6a6a; }
+  .dim.cell { background: rgba(35, 35, 35, .6); border-color: transparent; }
+  .dragging, .dragging * { cursor: grabbing !important; user-select: none; }
+  #toggles { position: absolute; right: 14px; top: 10px; display: flex; flex-direction: column; gap: 4px; }
+  #toggles label { display: flex; gap: 6px; align-items: center; color: var(--text); background: rgba(48,48,48,.9); border: 1px solid #3a3a3a; border-radius: 4px; padding: 3px 8px; margin: 0; cursor: pointer; }
+  #toggles input { width: 14px; height: 14px; accent-color: var(--blue); margin: 0; }
+  canvas { display: block; width: 100%; height: 100%; background: linear-gradient(#444 0%, #2b2b2b 100%); }
   #info { position: absolute; left: 12px; top: 10px; color: #cfcfcf; font-size: 11.5px; text-shadow: 0 1px 2px #000; }
   #err { position: absolute; left: 12px; top: 30px; color: #ff6b6b; font-size: 12px; text-shadow: 0 1px 2px #000; }
   @media (max-width: 760px) { body { grid-template-columns: 1fr; grid-template-rows: 55vh auto; } aside { order: 2; } main { order: 1; } }
@@ -60,221 +101,68 @@
 </head>
 <body>
 <aside>
-  <header><h1>Tray <span>Module</span> Maker</h1><small>parametric</small></header>
+  <header><h1>Modular <span>Tray</span> System</h1><small>parametric</small></header>
 
-  <h2>Footprint <small title="Presets use a 48.5 mm grid unit">grid 48.5</small></h2>
+  <section class="card">
+  <h2>Footprint <small title="Presets use a 48.5 mm grid unit">grid 48.5 mm</small></h2>
     <div class="units" id="units"></div>
     <div class="fields">
-      <label>Width X<input id="width" type="number" step="0.5" min="10"></label>
-      <label>Length Y<input id="length" type="number" step="0.5" min="10"></label>
-      <label>Height<input id="height" type="number" step="0.5" min="4"></label>
+      <label>Width X<span class="unit"><input id="width" type="number" step="0.5" min="10"></span></label>
+      <label>Length Y<span class="unit"><input id="length" type="number" step="0.5" min="10"></span></label>
+      <label>Height<span class="unit"><input id="height" type="number" step="0.5" min="4"></span></label>
     </div>
+  </section>
 
-
+  <section class="card">
   <h2>Layout</h2>
-    <label class="wide">Cells per row <small>3,6 = row 1 has 3, row 2 has 6</small><input id="cells" type="text"></label>
-    <label class="wide">Row sizes <small>optional, 2,1 = first row twice as long</small><input id="sizes" type="text" placeholder="all equal"></label>
+    <div id="rows"></div>
+    <button id="addRow" class="add">+ Add row</button>
     <label>Rows run along <select id="by"><option value="rows">Y (rows)</option><option value="cols">X (columns)</option></select></label>
+  </section>
 
-
-  <h2>Walls <small>mm</small></h2>
-    <div class="fields">
-      <label>Outer<input id="wall" type="number" step="0.1" min="0.4"></label>
-      <label>Inner<input id="divider" type="number" step="0.1" min="0.4"></label>
-      <label>Floor<input id="floor" type="number" step="0.1" min="0.4"></label>
-    </div>
+  <section class="card">
+  <h2>Walls</h2>
+    <label class="srow">Outer wall<input id="wallRange" type="range" min="1.75" max="15" step="0.05" aria-label="Outer wall"><span class="unit"><input id="wall" type="number" step="0.05" min="1.75" max="15"></span></label>
+    <label class="srow">Inner walls<input id="dividerRange" type="range" min="1.75" max="15" step="0.05" aria-label="Inner walls"><span class="unit"><input id="divider" type="number" step="0.05" min="1.75" max="15"></span></label>
+    <label class="srow">Floor<input id="floorRange" type="range" min="1.75" max="15" step="0.05" aria-label="Floor"><span class="unit"><input id="floor" type="number" step="0.05" min="1.75" max="15"></span></label>
     <label class="wide">Inner wall height
-      <span class="slider"><input id="innerRange" type="range" step="0.5" aria-label="Inner wall height"><input id="inner" type="number" step="0.5" min="0"></span></label>
-    <label class="check" title="The bottom steps in so it drops into the tray below">
-      <span><input id="stack" type="checkbox"> Stackable foot</span><input id="foot" type="number" step="0.5" min="1" aria-label="Foot height"></label>
+      <span class="slider"><input id="innerRange" type="range" step="0.5" aria-label="Inner wall height"><span class="unit"><input id="inner" type="number" step="0.5" min="0"></span></span></label>
+    <label class="wide" title="The bottom steps in so it drops into the tray below. 0 = flat bottom, not stackable">Stacking foot
+      <span class="slider"><input id="footRange" type="range" min="0" max="6" step="0.5" aria-label="Stacking foot height"><span class="unit"><input id="foot" type="number" step="0.5" min="0" max="6"></span></span></label>
+  </section>
 
-
+  <section class="card">
   <h2>Shape &amp; color</h2>
-    <div class="fields">
-      <label title="Outer corner radius">Corner r<input id="radius" type="number" step="0.5" min="0"></label>
-      <label title="Corner radius inside the cells">Cell r<input id="cellRadius" type="number" step="0.5" min="0"></label>
-      <label title="Finger scoop radius at each cell front, 0 = none">Scoop r<input id="scoop" type="number" step="1" min="0"></label>
+    <div class="fields two">
+      <label title="Outer corner radius">Corner r<span class="unit"><input id="radius" type="number" step="0.5" min="0"></span></label>
+      <label title="Corner radius inside the cells">Cell r<span class="unit"><input id="cellRadius" type="number" step="0.5" min="0"></span></label>
     </div>
+    <label class="srow" title="Finger scoop radius, 0 = none">Scoop r<input id="scoopRange" type="range" min="0" max="30" step="0.5" aria-label="Scoop radius"><span class="unit"><input id="scoop" type="number" step="0.5" min="0" max="30"></span></label>
+    <svg id="scoopView" viewBox="0 0 252 96" aria-label="Scoop cross-section"></svg>
+    <label class="sides-row">Scoops <span class="sides" id="sideBtns"></span></label>
     <label class="color-row">Color <span class="swatches" id="swatches"><input id="color" type="color" aria-label="Model color"></span></label>
-
+  </section>
 
   <button id="reset">Reset to defaults</button>
 </aside>
 <main><canvas id="view"></canvas><div id="info"></div><div id="err"></div>
-  <div id="actions"><div><button id="link">Copy share link</button><button class="main" id="stl">Download STL</button></div>
+  <div id="toggles"><label title="Drag handles on the walls: inner walls move, outer walls resize the tray"><input id="grips" type="checkbox" checked autocomplete="off"> Wall Handles</label><label><input id="dims" type="checkbox" checked> Measurements</label></div>
+  <div id="actions"><div><button id="link">Copy share link</button><span class="dl"><button class="main" id="download" aria-haspopup="menu" aria-expanded="false">Download ▾</button>
+      <span id="formats" role="menu" hidden>
+        <button role="menuitem" data-fmt="stl">STL</button>
+        <button role="menuitem" data-fmt="3mf">3MF</button>
+        <button role="menuitem" data-fmt="step">STEP</button>
+      </span></span></div>
     <span id="credit">Made by Christopher Buchberger</span></div></main>
 
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-  "manifold-3d": "https://cdn.jsdelivr.net/npm/manifold-3d@3.5.5/manifold.js"
+  "manifold-3d": "https://cdn.jsdelivr.net/npm/manifold-3d@3.5.5/manifold.js",
+  "fflate": "https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js"
 } }
 </script>
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { STLExporter } from 'three/addons/exporters/STLExporter.js';
-import Module from 'manifold-3d';
-
-const UNIT = 48.5;
-const DEFAULTS = { width: 97, length: 194, height: 22, cells: '3,6', sizes: '', by: 'rows', wall: 2, divider: 1.6, floor: 1.6, inner: 19, stack: 1, foot: 2.5, radius: 4, cellRadius: 2, scoop: 12, color: '#ff5a1f' };
-const NUM = Object.keys(DEFAULTS).filter(k => typeof DEFAULTS[k] === 'number');
-const $ = id => document.getElementById(id);
-
-const wasm = await Module(); wasm.setup();
-const { Manifold, CrossSection } = wasm;
-
-// ---------- model ----------
-const list = (s, fallback) => String(s).split(/[,; ]+/).filter(Boolean).map(Number);
-function rrect(x, y, r) { // rounded rectangle centred on the origin
-  r = Math.max(0, Math.min(r, x / 2 - 0.01, y / 2 - 0.01));
-  const core = CrossSection.square([x - 2 * r, y - 2 * r], true);
-  return r > 0 ? core.offset(r, 'Round', 2, 48) : core;
-}
-function split(start, length, weights, gap) { // pieces by weight with gaps -> [centre, size]
-  const usable = length - gap * (weights.length - 1);
-  if (usable / weights.length < 3) throw new Error('Too many cells: they would be under 3 mm wide.');
-  const sum = weights.reduce((a, b) => a + b, 0); let pos = start;
-  return weights.map(w => { const size = usable * w / sum, c = pos + size / 2; pos += size + gap; return [c, size]; });
-}
-function build(p) {
-  const counts = list(p.cells).map(n => Math.round(n));
-  if (!counts.length || counts.some(n => !(n >= 1))) throw new Error('Cells per row: whole numbers like 3,6');
-  const sizes = counts.map((_, i) => list(p.sizes)[i] > 0 ? list(p.sizes)[i] : 1);
-  const { width: W, length: L, height: H, wall, divider: div, floor } = p;
-  if (2 * wall >= Math.min(W, L) || floor >= H) throw new Error('Walls or floor are thicker than the tray.');
-  // rows along Y ("rows") or along X ("cols"): a = axis the rows are stacked on, b = axis each row is split on
-  const byRows = p.by === 'rows';
-  const [A, B] = byRows ? [L, W] : [W, L];
-  const CLR = 0.3, foot = p.stack ? Math.max(1, p.foot) : 0, step = wall + CLR; // stacking foot: inset by wall + clearance
-  if (p.stack && foot + step + 2 > H) throw new Error('Too low for a stacking foot: raise the height or turn it off.');
-  // inner walls end at p.inner; with a foot they stay low enough for the foot of the tray above
-  const drop = Math.max(0, H - Math.max(floor, Math.min(p.inner, H)), p.stack ? foot + 0.5 : 0);
-  // outer shape grown inward by 'inset': with the foot it narrows by 'step' at the bottom, 45 deg slope up to full size
-  const profile = (inset, extra = 0) => {
-    const top = rrect(W - 2 * inset, L - 2 * inset, Math.max(p.radius - inset, 0.5));
-    if (!p.stack) return top.extrude(H + extra);
-    const low = rrect(W - 2 * (inset + step), L - 2 * (inset + step), Math.max(p.radius - inset - step, 0.5));
-    // straight foot, then the 45 deg slope (hull of two thin slabs, so the slope starts at the top of the foot)
-    return low.extrude(foot)
-      .add(Manifold.hull([low.extrude(0.01).translate([0, 0, foot - 0.01]), top.extrude(0.01).translate([0, 0, foot + step])]))
-      .add(top.extrude(H + extra - foot - step).translate([0, 0, foot + step]));
-  };
-  const cellR = Math.min(p.cellRadius, Math.max(p.radius - wall, 0) || p.cellRadius);
-  const cutters = [], scoops = [];
-  split(-A / 2 + wall, A - 2 * wall, sizes, div).forEach(([ca, sa], i) => {
-    for (const [cb, sb] of split(-B / 2 + wall, B - 2 * wall, Array(counts[i]).fill(1), div)) {
-      const [cx, cy, sx, sy] = byRows ? [cb, ca, sb, sa] : [ca, cb, sa, sb];
-      cutters.push(rrect(sx, sy, cellR).extrude(H).translate([cx, cy, floor]));
-      const s = Math.min(p.scoop, sy * 0.6, H - floor - drop - 1);
-      if (s > 0.5) { // finger scoop: quarter round kept along the cell's front (-Y) bottom edge
-        const y0 = cy - sy / 2;
-        scoops.push(Manifold.cube([sx, s, s]).translate([cx - sx / 2, y0, floor])
-          .subtract(Manifold.cylinder(sx + 2, s, s, 64).rotate([0, 90, 0]).translate([cx - sx / 2 - 1, y0 + s, floor + s]))
-          .intersect(rrect(sx, sy, cellR).extrude(s).translate([cx, cy, floor])));
-      }
-    }
-  });
-  const outer = profile(0);
-  let tray = outer.subtract(Manifold.union(cutters));
-  if (p.stack) tray = tray.add(outer.subtract(profile(wall, 1))); // walls follow the foot step, cells keep a closed bottom edge
-  if (scoops.length) tray = tray.add(Manifold.union(scoops).intersect(outer)); // never outside the (foot) outline
-  if (drop > 0) tray = tray.subtract(rrect(W - 2 * wall, L - 2 * wall, Math.max(p.radius - wall, 0)).extrude(drop + 1).translate([0, 0, H - drop]));
-  return { tray, cells: cutters.length, capped: p.stack && H - p.inner < foot + 0.5 };
-}
-
-// ---------- view ----------
-const canvas = $('view');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(devicePixelRatio);
-const scene = new THREE.Scene(); scene.background = null; renderer.setClearAlpha(0); canvas.style.background = 'linear-gradient(#444 0%, #2b2b2b 100%)';
-const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000); camera.up.set(0, 0, 1);
-const controls = new OrbitControls(camera, canvas); controls.enableDamping = true;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.7));
-const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-150, -250, 400); scene.add(sun);
-const grid = new THREE.GridHelper(600, 60, 0x555555, 0x3c3c3c); grid.rotation.x = Math.PI / 2; scene.add(grid);
-for (const [a, b, c] of [[[-300, 0, 0.02], [300, 0, 0.02], 0xff3352], [[0, -300, 0.02], [0, 300, 0.02], 0x8bdc00]]) // X red, Y green
-  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]), new THREE.LineBasicMaterial({ color: c })));
-const material = new THREE.MeshStandardMaterial({ color: 0xff5a1f, roughness: 0.55, metalness: 0.05 });
-let mesh = null, framedFor = '';
-
-function show(m) {
-  const g = m.getMesh();
-  const geo = new THREE.BufferGeometry();
-  const pos = new Float32Array(g.numVert * 3); // xyz only
-  for (let i = 0; i < g.numVert; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = g.vertProperties[i * g.numProp + k];
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setIndex(new THREE.BufferAttribute(g.triVerts.slice(), 1));
-  const flat = geo.toNonIndexed(); flat.computeVertexNormals();
-  if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); }
-  mesh = new THREE.Mesh(flat, material); scene.add(mesh);
-}
-function frame(p) { // re-aim only when the size changes, so edits keep your view
-  const key = `${p.width}x${p.length}x${p.height}`;
-  if (key === framedFor) return; framedFor = key;
-  const r = Math.hypot(p.width, p.length, p.height);
-  camera.position.set(-0.55 * r, -1.1 * r, 0.95 * r); controls.target.set(0, 0, p.height / 3); controls.update();
-}
-function resize() {
-  const { clientWidth: w, clientHeight: h } = canvas.parentElement;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-}
-addEventListener('resize', resize); resize();
-(function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
-
-// ---------- form ----------
-const read = () => Object.fromEntries(Object.keys(DEFAULTS).map(k => [k, $(k).type === 'checkbox' ? +$(k).checked : NUM.includes(k) ? Number($(k).value) : $(k).value]));
-function write(p) { for (const k of Object.keys(DEFAULTS)) { if ($(k).type === 'checkbox') $(k).checked = !!+p[k]; else $(k).value = p[k]; } syncInner(); }
-function syncInner() { const r = $('innerRange'); r.min = 0; r.max = $('height').value; r.value = $('inner').value; }
-function fromHash() {
-  const q = new URLSearchParams(location.hash.slice(1)), p = { ...DEFAULTS };
-  for (const k of Object.keys(DEFAULTS)) if (q.has(k)) p[k] = NUM.includes(k) ? (q.get(k) === '0' ? 0 : Number(q.get(k)) || DEFAULTS[k]) : q.get(k);
-  return p;
-}
-let current = null, timer = 0;
-function update() {
-  const p = read();
-  try {
-    const { tray, cells, capped } = build(p);
-    material.color.set(p.color);
-    current = tray; show(tray); frame(p);
-    $('err').textContent = '';
-    $('info').textContent = `${p.width} × ${p.length} × ${p.height} mm · ${cells} cells · ${(tray.volume() / 1000).toFixed(1)} cm³ (~${Math.round(tray.volume() / 1000 * 1.24)} g PLA)${capped ? ' · inner walls kept low for stacking' : ''}${p.stack ? ' · stackable' : ''}`;
-    history.replaceState(null, '', '#' + new URLSearchParams(Object.entries(p)).toString());
-  } catch (e) { $('err').textContent = e.message; }
-}
-const later = () => { clearTimeout(timer); timer = setTimeout(update, 120); };
-for (const k of Object.keys(DEFAULTS)) $(k).addEventListener('input', () => { if (k === 'color') material.color.set($(k).value); syncInner(); later(); });
-$('innerRange').addEventListener('input', () => { $('inner').value = $('innerRange').value; later(); });
-// height change: inner walls keep the same gap to the rim
-let lastH = DEFAULTS.height;
-$('height').addEventListener('focus', () => (lastH = Number($('height').value)));
-$('height').addEventListener('change', () => { const h = Number($('height').value); if (h > 0) { $('inner').value = Math.max(0, Number($('inner').value) + h - lastH); lastH = h; syncInner(); later(); } });
-for (const c of ['#ff5a1f', '#ffc83d', '#3fa66b', '#2f7fd8', '#8c5bd6', '#2d2a26', '#f4f1ea']) {
-  const b = document.createElement('button'); b.style.background = c; b.title = c; b.setAttribute('aria-label', `Color ${c}`);
-  b.onclick = () => { $('color').value = c; material.color.set(c); later(); };
-  $('swatches').append(b);
-}
-
-for (const [x, y] of [[1, 1], [1, 2], [1, 3], [1, 4], [2, 2], [2, 3], [2, 4], [3, 4]]) {
-  const b = document.createElement('button'); b.textContent = `${x}×${y}`; b.title = `${x * UNIT} × ${y * UNIT} mm`;
-  b.onclick = () => { $('width').value = x * UNIT; $('length').value = y * UNIT; update(); };
-  $('units').append(b);
-}
-$('stl').onclick = () => {
-  if (!mesh) return;
-  const data = new STLExporter().parse(mesh, { binary: true });
-  const p = read(), a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([data], { type: 'model/stl' }));
-  a.download = `tray_${p.width}x${p.length}x${p.height}_${p.cells.replace(/[^0-9]+/g, '-')}.stl`;
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-$('link').onclick = () => navigator.clipboard.writeText(location.href).then(() => { $('link').textContent = 'Copied!'; setTimeout(() => $('link').textContent = 'Copy share link', 1200); });
-$('reset').onclick = () => { write(DEFAULTS); update(); };
-
-write(fromHash()); update();
-window.__ready = true; window.__build = build; // for tests
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
