@@ -137,11 +137,13 @@ addEventListener('resize', resize); resize();
 const dimGroup = new THREE.Group(); scene.add(dimGroup);
 const dimLine = new THREE.LineBasicMaterial({ color: 0xd8d8d8 }), extLine = new THREE.LineBasicMaterial({ color: 0x8a8a8a });
 
-function tag(text, at, cls, value, onEdit) {
+function editable(text, cls, value, onEdit) {
   const div = el('div', { className: `dim edit ${cls}`, textContent: text, title: 'Click to change' });
   div.onclick = () => editLabel(div, value, onEdit);
-  const o = new CSS2DObject(div); o.position.copy(at); dimGroup.add(o);
+  return div;
 }
+function place(div, at) { const o = new CSS2DObject(div); o.position.copy(at); dimGroup.add(o); }
+const tag = (text, at, cls, value, onEdit) => place(editable(text, cls, value, onEdit), at);
 function editLabel(div, value, onEdit) {
   if (div.querySelector('input')) return;
   const inp = el('input', { type: 'number', step: '0.1', value: mm(value) });
@@ -180,10 +182,12 @@ function drawDims(d) {
       : [V(c - size / 2, -L / 2, H), V(c + size / 2, -L / 2, H), V(0, -g)]; // in front
     dim(a, b, off, `r${i + 1} ${mm(size)}`, '', size, v => resizeRow(d, i, v));
   });
-  const z = Math.min(state.inner + 0.5, H); // cell widths, written in the cells
+  const z = Math.min(state.inner + 0.5, H); // cell size X × Y, written in the cells; the row-axis size changes the whole row
   for (const [cx, cy, sx, sy, i, j] of d.cells) {
-    const w = d.byRows ? sx : sy;
-    tag(mm(w), V(cx, cy, z), 'cell', w, v => resizeCell(d, i, j, v));
+    const cell = v => resizeCell(d, i, j, v), row = v => resizeRow(d, i, v);
+    const [fx, fy] = d.byRows ? [cell, row] : [row, cell];
+    const box = el('div', { className: 'cellsize' }); box.append(editable(mm(sx), 'cell', sx, fx), '×', editable(mm(sy), 'cell', sy, fy));
+    place(box, V(cx, cy, z));
   }
 }
 
