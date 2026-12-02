@@ -24,5 +24,5 @@ export function name(letter, k, cells, sizes = '') {
 }
 export const all = () => Object.entries(SET).flatMap(([L, list]) => list.map(([cells, sizes = ''], k) => {
   const w = SIZES[L] * UNIT;
-  return { letter: L, file: name(L, k, cells, sizes), state: { width: w, length: w, cells, sizes } };
+  return { letter: L, file: name(L, k, cells, sizes), state: { width: w, length: w, cells, sizes, by: 'rows' } }; // by: fixed, not taken from the tool's defaults
 }));
