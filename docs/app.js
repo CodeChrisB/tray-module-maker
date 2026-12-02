@@ -142,7 +142,7 @@ function editable(text, cls, value, onEdit) {
   div.onclick = () => editLabel(div, value, onEdit);
   return div;
 }
-function place(div, at) { const o = new CSS2DObject(div); o.position.copy(at); dimGroup.add(o); }
+function place(div, at) { const o = new CSS2DObject(div); o.position.copy(at); dimGroup.add(o); return o; }
 const tag = (text, at, cls, value, onEdit) => place(editable(text, cls, value, onEdit), at);
 function editLabel(div, value, onEdit) {
   if (div.querySelector('input')) return;
@@ -186,9 +186,9 @@ function drawDims(d) {
   for (const [cx, cy, sx, sy, i, j] of d.cells) {
     const cell = v => resizeCell(d, i, j, v), row = v => resizeRow(d, i, v);
     const [fx, fy] = d.byRows ? [cell, row] : [row, cell];
-    const box = el('div', { className: 'cellsize' }); const icon = c => el('span', { className: 'ico', textContent: c });
-    box.append(icon('↔'), editable(mm(sx), 'cell', sx, fx), icon('↕'), editable(mm(sy), 'cell', sy, fy));
-    place(box, V(cx, cy, z));
+    const box = el('div', { className: 'cellsize' }); const [ix, iy] = [0, 1].map(() => el('span', { className: 'ico', textContent: '↔' })); // turned along X / Y by turnIcons
+    box.append(ix, editable(mm(sx), 'cell', sx, fx), iy, editable(mm(sy), 'cell', sy, fy));
+    place(box, V(cx, cy, z)).userData.icons = [ix, iy];
   }
 }
 
@@ -468,4 +468,14 @@ grips.visible = $('grips').checked; // on by default (checked in index.html)
 $('reset').onclick = () => { state = { ...DEFAULTS }; syncForm(); rebuild(); };
 
 syncForm(); rebuild();
-(function loop() { controls.update(); renderer.render(scene, camera); labels.render(scene, camera); requestAnimationFrame(loop); })();
+// cell size icons point along the X / Y axis as the camera sees it at that cell
+const P = new THREE.Vector3(), Q = new THREE.Vector3();
+function turnIcons() {
+  const { clientWidth: w, clientHeight: h } = canvas;
+  for (const o of dimGroup.children) o.userData.icons?.forEach((ic, k) => {
+    P.copy(o.position).project(camera);
+    Q.copy(o.position).setComponent(k, o.position.getComponent(k) + 5).project(camera);
+    ic.style.transform = `rotate(${Math.atan2(-(Q.y - P.y) * h, (Q.x - P.x) * w)}rad)`;
+  });
+}
+(function loop() { controls.update(); renderer.render(scene, camera); turnIcons(); labels.render(scene, camera); requestAnimationFrame(loop); })();
