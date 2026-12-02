@@ -186,7 +186,8 @@ function drawDims(d) {
   for (const [cx, cy, sx, sy, i, j] of d.cells) {
     const cell = v => resizeCell(d, i, j, v), row = v => resizeRow(d, i, v);
     const [fx, fy] = d.byRows ? [cell, row] : [row, cell];
-    const box = el('div', { className: 'cellsize' }); box.append(editable(mm(sx), 'cell', sx, fx), '×', editable(mm(sy), 'cell', sy, fy));
+    const box = el('div', { className: 'cellsize' }); const icon = c => el('span', { className: 'ico', textContent: c });
+    box.append(icon('↔'), editable(mm(sx), 'cell', sx, fx), icon('↕'), editable(mm(sy), 'cell', sy, fy));
     place(box, V(cx, cy, z));
   }
 }
