@@ -6,7 +6,7 @@ export const MIN_WALL = 1.75;   // thinnest wall / divider / floor that prints s
 export const MAX_WALL = 15;
 export const CLEARANCE = 0.3;   // stacking foot play per side
 // walls: whole 0.45 mm lines of a 0.4 nozzle (outer 5, inner 4 lines), floor = 9 layers of 0.2 mm
-export const DEFAULTS = { width: 97, length: 194, height: 22, cells: '3,6', sizes: '', by: 'rows', wall: 2.25, divider: 1.8, floor: 1.8,
+export const DEFAULTS = { width: 145.5, length: 145.5, height: 22, cells: '1/2/1,3,3', sizes: '', by: 'rows', wall: 2.25, divider: 1.8, floor: 1.8,
   inner: 19, foot: 2.5, radius: 4, cellRadius: 2, scoop: 12, sides: 'f', color: '#ff5a1f' };
 
 const wasm = await Module(); wasm.setup();

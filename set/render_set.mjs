@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { all, OUT as ROOT } from './designs.mjs';
-const BASE = 'http://localhost:8765/', OUT = new URL('renders/', ROOT), only = process.argv[2] || '';
+const BASE = 'http://localhost:8765/', OUT = process.env.OUTDIR ? new URL('file:///' + process.env.OUTDIR + '/') : new URL('renders/', ROOT), only = process.argv[2] || '';
 mkdirSync(OUT, { recursive: true });
 const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--remote-debugging-port=9334',
   '--user-data-dir=' + process.env.TEMP + '/traysetprof', '--disk-cache-size=1', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', 'about:blank']);
@@ -22,7 +22,9 @@ await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `new MutationObserv
   'body{grid-template-columns:1fr!important} aside,#info,#err,#toggles,#actions{display:none!important}' })) }).observe(document, { childList: true, subtree: true })` });
 const HIDE = `for (const k of ['dims','grips']) { const c = document.getElementById(k); c.checked = false; c.dispatchEvent(new Event('change')); }`;
 let n = 0;
-for (const m of all().filter(m => m.file.startsWith(only))) {
+// LIST=file.json: render [{file, state}] from there instead of the set (e.g. candidates)
+const models = process.env.LIST ? JSON.parse((await import('node:fs')).readFileSync(process.env.LIST, 'utf8')) : all();
+for (const m of models.filter(m => m.file.startsWith(only))) {
   await cmd('Page.navigate', { url: `${BASE}?n=${n++}#${new URLSearchParams(m.state)}` });
   for (let i = 0; i < 100 && !(await js(`document.getElementById('info')?.textContent.includes('cells')`)); i++) await sleep(100);
   await js(HIDE); await sleep(700);

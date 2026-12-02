@@ -19,7 +19,7 @@ assert.ok(Math.abs(r2 - 2 * r1) < 1e-6, 'row sizes');
 
 assert.throws(() => build({ ...DEFAULTS, cells: 'x' }), /Cells per row/);
 assert.throws(() => build({ ...DEFAULTS, wall: 1 }), /at least/);
-assert.equal(dims.rows.length, 2);
+assert.equal(dims.rows.length, 3);
 // downloads: STEP = one closed B-rep (every edge used once in each direction, no zero-length edge), 3MF = a zip
 for (const p of [DEFAULTS, { ...DEFAULTS, cells: '1,4,30/60/30', foot: 0, sides: 'fblr' }, { ...DEFAULTS, by: 'cols', scoop: 0 }]) {
   const m = build(p).tray.getMesh(), pos = [];
