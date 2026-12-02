@@ -1,7 +1,7 @@
-// Builds the ready-made set as STL into set/out/<letter folder>/ : node set/make_set.mjs
+// Builds the ready-made set as STL into OUT/stl/<letter folder>/ (see designs.mjs) : node set/make_set.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { build, free, DEFAULTS } from '../docs/model.js';
-import { all, SIZES, UNIT } from './designs.mjs';
+import { all, SIZES, UNIT, OUT } from './designs.mjs';
 
 function stl(mesh) { // binary STL from a manifold mesh
   const n = mesh.triVerts.length / 3, b = Buffer.alloc(84 + 50 * n), v = i => [0, 1, 2].map(k => mesh.vertProperties[i * mesh.numProp + k]);
@@ -18,7 +18,7 @@ function stl(mesh) { // binary STL from a manifold mesh
 const list = all(), seen = new Set();
 for (const m of list) {
   if (seen.has(m.file)) throw new Error('duplicate name ' + m.file); seen.add(m.file);
-  const dir = new URL(`out/${m.letter}_${SIZES[m.letter]}x${SIZES[m.letter]}_${SIZES[m.letter] * UNIT}mm/`, import.meta.url);
+  const dir = new URL(`stl/${m.letter}_${SIZES[m.letter]}x${SIZES[m.letter]}_${SIZES[m.letter] * UNIT}mm/`, OUT);
   mkdirSync(dir, { recursive: true });
   const { tray, cells } = build({ ...DEFAULTS, ...m.state });
   if (tray.decompose().length !== 1) throw new Error(m.file + ': not one piece');
@@ -35,5 +35,5 @@ const rows = list.map(m => {
   const w = m.state.width, id = m.file.slice(0, 3);
   return `| ${id} | ${w} × ${w} | ${cells} | ${m.file.split('_').slice(3).join(' ')} | ~${g} g | [edit](${EDITOR}#${new URLSearchParams(m.state)}) | \`${m.file}.stl\` |`;
 });
-writeFileSync(new URL('out/INDEX.md', import.meta.url), `# Modular Tray Set: all ${list.length} models\n\n` +
+writeFileSync(new URL('INDEX.md', OUT), `# Modular Tray Set: all ${list.length} models\n\n` +
   '| ID | Size (mm) | Cells | Layout | PLA | Editor | File |\n|---|---|---|---|---|---|---|\n' + rows.join('\n') + '\n');

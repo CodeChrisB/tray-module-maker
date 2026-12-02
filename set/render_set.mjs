@@ -1,9 +1,9 @@
-// Renders every model of the set with the web editor itself (headless Chrome, UI hidden) into set/out/renders/.
+// Renders every model of the set with the web editor itself (headless Chrome, UI hidden) into OUT/renders/ (see designs.mjs).
 // Needs docs/ served: python -m http.server 8765 -d docs   then: node set/render_set.mjs [filter]
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { all } from './designs.mjs';
-const BASE = 'http://localhost:8765/', OUT = new URL('out/renders/', import.meta.url), only = process.argv[2] || '';
+import { all, OUT as ROOT } from './designs.mjs';
+const BASE = 'http://localhost:8765/', OUT = new URL('renders/', ROOT), only = process.argv[2] || '';
 mkdirSync(OUT, { recursive: true });
 const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--remote-debugging-port=9334',
   '--user-data-dir=' + process.env.TEMP + '/traysetprof', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', 'about:blank']);

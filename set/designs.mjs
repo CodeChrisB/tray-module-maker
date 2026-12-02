@@ -1,5 +1,7 @@
 // The ready-made set: footprint letter -> grid units, then the layouts in the tool's syntax.
 // cells: per row a count ('3') or weighted cells ('1/2/1'), rows along Y; sizes: optional row weights.
+// everything for the upload goes here (stl/, renders/, images/, INDEX.md; DESCRIPTION.md and photos/ are kept by hand)
+export const OUT = 'file:///D:/Printables/projects/modular_tray_set/';
 export const UNIT = 48.5;
 export const SIZES = { A: 1, B: 2, C: 3, D: 4, E: 5 };
 export const SET = {

@@ -3,4 +3,3 @@ render/*.stl
 __pycache__/
 *.FCBak
 node_modules/
-set/out/
