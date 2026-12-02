@@ -10,7 +10,7 @@ export const DEFAULTS = { width: 97, length: 194, height: 22, cells: '3,6', size
   inner: 19, foot: 2.5, radius: 4, cellRadius: 2, scoop: 12, sides: 'f', color: '#ff5a1f' };
 
 const wasm = await Module(); wasm.setup();
-const { Manifold, CrossSection } = wasm;
+export const { Manifold, CrossSection } = wasm; // exported for check.mjs
 
 // WASM geometry is not garbage collected: every object a method returns is remembered, free() deletes them
 const made = [];
@@ -56,7 +56,8 @@ function split(start, length, weights, gap) { // pieces by weight with gaps betw
 // scoop radius a cell of sx × sy really gets, 0 = none
 function scoopRadius(sx, sy, { sides, scoop }) {
   const f = sides.includes('f'), b = sides.includes('b'), l = sides.includes('l'), r = sides.includes('r');
-  const room = (one, other, size) => size * (one && other ? 0.45 : 0.6); // scoops may take this much of the cell
+  // the round cutter reaches 2 × radius from its side: above half the cell it cuts through the opposite wall
+  const room = (one, other, size) => size * (one && other ? 0.45 : 0.5); // scoops may take this much of the cell
   const s = Math.min(scoop, f || b ? room(f, b, sy) : Infinity, l || r ? room(l, r, sx) : Infinity);
   return sides && s > 0.5 ? s : 0;
 }

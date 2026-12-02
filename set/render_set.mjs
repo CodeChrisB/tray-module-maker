@@ -6,7 +6,7 @@ import { all, OUT as ROOT } from './designs.mjs';
 const BASE = 'http://localhost:8765/', OUT = new URL('renders/', ROOT), only = process.argv[2] || '';
 mkdirSync(OUT, { recursive: true });
 const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--remote-debugging-port=9334',
-  '--user-data-dir=' + process.env.TEMP + '/traysetprof', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', 'about:blank']);
+  '--user-data-dir=' + process.env.TEMP + '/traysetprof', '--disk-cache-size=1', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', 'about:blank']);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let ws; for (let i = 0; i < 50 && !ws; i++) { await sleep(200);
   try { ws = (await (await fetch('http://127.0.0.1:9334/json')).json()).find(x => x.type === 'page').webSocketDebuggerUrl; } catch {} }
@@ -16,7 +16,7 @@ const cmd = (method, params = {}) => new Promise(r => { pend[++id] = r; s.send(J
 const js = async e => (await cmd('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true })).result.value;
 await cmd('Emulation.setDeviceMetricsOverride', { width: 1400, height: 1050, deviceScaleFactor: 1, mobile: false });
 // layout before the app's first frame (the camera aims once per size), checkboxes after it loaded
-await cmd('Page.enable');
+await cmd('Page.enable'); await cmd('Network.enable'); await cmd('Network.setCacheDisabled', { cacheDisabled: true }); // else an old model.js comes from the cache
 await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `new MutationObserver((_, o) => { if (!document.head) return; o.disconnect();
   document.head.append(Object.assign(document.createElement('style'), { textContent:
   'body{grid-template-columns:1fr!important} aside,#info,#err,#toggles,#actions{display:none!important}' })) }).observe(document, { childList: true, subtree: true })` });
