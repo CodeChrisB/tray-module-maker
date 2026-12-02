@@ -305,12 +305,21 @@ function drawGrips(d) {
     if (d.byRows) add(cx + sx / 2 + t / 2, cy, z, 'x', sy, move);
     else add(cx, cy + sy / 2 + t / 2, z, 'y', sx, move);
   }
-  // outer walls: the tray stays centred, so the wall follows the pointer when the size grows by twice the move.
+  // outer walls: only the compartments touching the dragged wall grow, all others keep their mm size.
+  // The tray stays centred, so the wall follows the pointer when the size grows by twice the move.
   // ponytail: free 0.5 mm steps, no snap to the 48.5 mm Build Tray grid (presets cover the grid sizes)
   const rim = state.height + 0.15;
+  const outer = (sign, key, total, rowAxis) => dl => {
+    const lists = rowAxis ? [rowSizesNow] : d.widths, edge = l => sign < 0 ? 0 : l.length - 1;
+    const minEdge = Math.min(...lists.map(l => l[edge(l)]));
+    const g = Math.min(Math.max(step(2 * sign * dl), 3 - minEdge, 20 - total), 600 - total);
+    const grown = lists.map(l => l.with(edge(l), l[edge(l)] + g).map(mm));
+    return { [key]: Number(mm(total + g)), ...(rowAxis ? { sizes: grown[0].join(',') }
+      : { cells: grown.map(l => l.length > 1 ? l.join('/') : '1').join(',') }) }; // one cell: '94.5' would read as a count
+  };
   for (const sign of [-1, 1]) {
-    add(sign * (W - wall) / 2, 0, rim, 'x', L - 2 * wall, dl => ({ width: Math.min(Math.max(step(W + 2 * sign * dl), 20), 600) }));
-    add(0, sign * (L - wall) / 2, rim, 'y', W - 2 * wall, dl => ({ length: Math.min(Math.max(step(L + 2 * sign * dl), 20), 600) }));
+    add(sign * (W - wall) / 2, 0, rim, 'x', L - 2 * wall, outer(sign, 'width', W, !d.byRows));
+    add(0, sign * (L - wall) / 2, rim, 'y', W - 2 * wall, outer(sign, 'length', L, d.byRows));
   }
 }
 function highlight(g) {
